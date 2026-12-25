@@ -1,5 +1,7 @@
 # Job Matcher System
 
+**Advanced portfolio branch:** browser-side PDF/DOCX/TXT import, transparent scoring, skill evidence, ranked improvement plan, responsive UI and downloadable report. See [Advanced review guide](ADVANCED.md) for limits, testing, deployment and AI-assisted contribution details.
+
 A full-stack web application that compares resume text with a job description and provides a match score, matched skills, missing skills, and keyword insights.
 
 ## Overview
@@ -176,21 +178,22 @@ The response includes:
 - `topJobTermsTfIdf`
 - `matchLevel`
 - `suggestion`
+- `scoreBreakdown`, `matchedSkillOccurrences`, and `skillGapDetails` in the advanced branch
 
-Both input fields are required. The API returns **400 Bad Request** if either field is blank or missing.
+Both input fields are required. The API returns **400 Bad Request** if either field is blank or missing, and **413 Payload Too Large** if either text exceeds 30,000 characters.
 
 ## Current Scope
 
-- The application accepts pasted text; resume file upload and parsing are not currently implemented.
+- The application accepts pasted text and supports browser-side PDF/DOCX/TXT extraction in this advanced branch. No file is sent to the backend; the reviewed text is submitted on analysis.
 - Skill detection is based on a predefined vocabulary.
 - The matching approach uses TF-IDF, cosine similarity, and skill overlap; it does not use a trained machine-learning model or an LLM.
 
 ## Possible Future Improvements
 
-- Add PDF and DOCX resume upload and text extraction.
+- Explore OCR for scanned resumes, with clearly documented privacy and processing limits.
 - Expand and maintain the skill vocabulary.
 - Explore semantic similarity methods for matching related skills and experience.
-- Add automated tests and further input validation.
+- Add broader test cases and improve skill synonym handling.
 
 ## Author
 

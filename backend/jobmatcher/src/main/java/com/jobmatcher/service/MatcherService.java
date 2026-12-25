@@ -82,11 +82,47 @@ public class MatcherService {
           result.setTopJobTermsTfIdf(TfIdfUtil.topN(jobTfIdf, 15));
           result.setMatchLevel(getMatchLevel(matchPct));
           result.setSuggestion(buildSuggestion(matchPct, missing));
+          // Explain the original score without changing its TF-IDF/skill weighting.
+          result.setScoreBreakdown(new MatchResult.ScoreBreakdown(
+                    roundTwo(cosine * 100), roundTwo(skillRatio * 100),
+                    roundTwo(cosine * 60), roundTwo(skillRatio * 40), jobSkills.size(), matched.size()));
+          Map<String, Integer> matchedEvidence = new LinkedHashMap<>();
+          matched.forEach(skill -> matchedEvidence.put(skill, countSkill(resumeTokens, skill)));
+          result.setMatchedSkillOccurrences(matchedEvidence);
+          result.setSkillGapDetails(missing.stream()
+                    .map(skill -> new MatchResult.SkillGap(skill, countSkill(jobTokens, skill), skillAction(skill)))
+                    .sorted(Comparator.comparingInt(MatchResult.SkillGap::jobOccurrences).reversed()
+                              .thenComparing(MatchResult.SkillGap::skill))
+                    .toList());
 
           return result;
      }
 
      // ── Helpers ──────────────────────────────────────────────────────────────
+
+     private double roundTwo(double value) { return Math.round(value * 100.0) / 100.0; }
+
+     private int countSkill(List<String> tokens, String skill) {
+          return (int) tokens.stream().map(t -> t.replaceAll("[^a-z]", ""))
+                    .filter(skill::equals).count();
+     }
+
+     private String skillAction(String skill) {
+          return switch (skill) {
+               case "docker" -> "Containerize a small app and document its build and run commands.";
+               case "kubernetes" -> "Deploy a sample container with a Deployment and Service; explain health and scaling.";
+               case "git", "github", "gitlab" -> "Show a repository with clear commits, branches and a reviewed change.";
+               case "sql", "postgresql", "mysql" -> "Build a small database-backed feature and document its queries and schema.";
+               case "react", "angular", "vue" -> "Build an interactive component with state, API data and a tested user flow.";
+               case "java", "spring", "springboot" -> "Build a small Java API with validation and endpoint tests.";
+               case "python" -> "Build a reproducible Python feature with tests and usage documentation.";
+               case "aws", "azure", "gcp", "cloud" -> "Deploy a small service and document hosting, configuration and cost controls.";
+               case "rest", "restapi", "api", "backend" -> "Implement a small REST endpoint with input validation, errors and tests.";
+               case "rag", "langchain", "llm", "nlp" -> "Build a small text-processing demo and evaluate its results on examples.";
+               case "javascript", "typescript", "frontend" -> "Build and test an interface that handles loading, errors and empty data.";
+               default -> "Create a small demonstrable project or exercise using this skill, then document your actual contribution.";
+          };
+     }
 
      private Set<String> extractSkills(List<String> tokens) {
           // Normalise compound tokens like "nodejs" → match "node"

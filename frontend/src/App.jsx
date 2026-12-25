@@ -1,187 +1,113 @@
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { matchResume } from './utils/api'
 import ResultPanel from './components/ResultPanel'
+import { extractResume, MAX_TEXT_CHARS } from './utils/resumeExtraction'
+import './App.css'
 
-const PLACEHOLDER_RESUME = `Java Developer with experience in Spring Boot, REST APIs, and PostgreSQL.
-Skilled in Node.js, Express, TypeScript, and React frontend development.
-Worked with JWT authentication, Git, GitHub, Postman, Docker, and AWS.
-Familiar with NLP techniques: TF-IDF, semantic matching, prompt engineering.
-DSA proficiency in Java, OOP, DBMS, and Operating Systems fundamentals.`
-
-const PLACEHOLDER_JD = `We are looking for a Backend Developer proficient in Java and Spring Boot.
-Must have experience with REST API design, PostgreSQL, and Docker.
-Knowledge of microservices, JWT authentication, and cloud platforms (AWS/GCP) preferred.
-Familiarity with Git, CI/CD pipelines, and Agile development practices is required.
-NLP or machine learning experience is a plus.`
+const SAMPLE_RESUME = `Full-stack developer with Java, Spring Boot, React, SQL and PostgreSQL experience.
+Built REST APIs with input validation and unit tests. Created reusable React components and handled API errors.
+Used Git and GitHub for version control and worked with JSON data.`
+const SAMPLE_JOB = `Backend developer: Java, Spring Boot, REST API design, PostgreSQL and SQL.
+Experience building Java services and testing APIs is essential.
+Docker is useful for container deployment. Docker and Kubernetes experience is preferred.
+Git proficiency and AWS cloud deployment knowledge are desirable.`
 
 export default function App() {
   const [resumeText, setResumeText] = useState('')
   const [jobDescription, setJobDescription] = useState('')
   const [result, setResult] = useState(null)
   const [loading, setLoading] = useState(false)
+  const [extracting, setExtracting] = useState(false)
   const [error, setError] = useState('')
+  const [fileStatus, setFileStatus] = useState('')
+  const [fileError, setFileError] = useState('')
+  const fileInput = useRef(null)
+  const resultRef = useRef(null)
+  const busy = loading || extracting
 
-  const handleMatch = async () => {
+  const clearAnalysis = () => { setResult(null); setError('') }
+  const changeResume = (value) => { setResumeText(value); setFileStatus(''); setFileError(''); clearAnalysis() }
+  const changeJob = (value) => { setJobDescription(value); clearAnalysis() }
+  const loadSamples = () => {
+    setResumeText(SAMPLE_RESUME); setJobDescription(SAMPLE_JOB); setFileStatus('Synthetic example loaded'); setFileError(''); clearAnalysis()
+  }
+  const importFile = async (event) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    setExtracting(true)
+    setFileStatus(''); setFileError('')
+    try {
+      const text = await extractResume(file)
+      setResumeText(text); setFileStatus(`${file.name}: editable text extracted (${text.length.toLocaleString()} characters).`)
+      clearAnalysis()
+    } catch (e) { setFileError(e.isResumeError ? e.message : 'Could not extract this file. Try plain text or an unlocked document.') }
+    finally { setExtracting(false) }
+  }
+  const reset = () => {
+    setResumeText(''); setJobDescription(''); setFileStatus(''); setFileError(''); clearAnalysis()
+  }
+  const analyze = async () => {
     if (!resumeText.trim() || !jobDescription.trim()) {
-      setError('Please fill in both fields before analysing.')
-      return
+      setError('Please add both resume text and the job description before analyzing.'); return
     }
-    setError('')
-    setLoading(true)
-    setResult(null)
+    if (resumeText.length > MAX_TEXT_CHARS || jobDescription.length > MAX_TEXT_CHARS) {
+      setError('Each input must be 30,000 characters or fewer.'); return
+    }
+    setLoading(true); setError(''); setResult(null)
     try {
       const data = await matchResume(resumeText, jobDescription)
       setResult(data)
-    } catch (err) {
-      setError('Could not reach the service. Please wait a moment and retry.')
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const handleReset = () => {
-    setResumeText(''); setJobDescription(''); setResult(null); setError('')
+      requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+    } catch (e) {
+      setError(e.response?.status === 413 ? 'The input is too long. Shorten it and try again.' : 'Could not reach the matcher service. Please wait a moment and retry.')
+    } finally { setLoading(false) }
   }
 
   return (
-    <div style={{ minHeight: '100vh', padding: '32px 16px' }}>
+    <div className="app-shell">
+      <nav className="topbar" aria-label="Portfolio demo">
+        <a className="wordmark" href="#top"><span className="wordmark-icon" aria-hidden="true">JM</span><span>Job Matcher <small>WORKSPACE</small></span></a>
+        <span className="system-badge"><span aria-hidden="true" className="status-dot"/> Java + React</span>
+      </nav>
+      <main id="top" className="workspace">
+        <section className="hero">
+          <div className="eyebrow"><span className="eyebrow-line"/> RESUME INTELLIGENCE / PORTFOLIO DEMO</div>
+          <div className="hero-grid"><div><h1>Find the fit.<br/><span>Understand the gaps.</span></h1>
+            <p>Compare a resume with a role using TF-IDF, cosine similarity and recognized skills. Understand what drives the score and what to improve next.</p></div>
+            <div className="hero-side"><span className="mini-label">READY TO EXPLORE?</span><button type="button" className="sample-cta" onClick={loadSamples} disabled={busy}>Load sample data <span aria-hidden="true">↗</span></button><small>No personal resume needed.</small></div></div>
+          <div className="method-strip"><span><strong>01</strong> Import or paste</span><span><strong>02</strong> Compare evidence</span><span><strong>03</strong> Plan improvements</span></div>
+        </section>
 
-      {/* Header */}
-      <header style={{ textAlign: 'center', marginBottom: 40 }}>
-        <p style={{
-          fontSize: 12, letterSpacing: '0.2em', color: 'var(--accent)',
-          textTransform: 'uppercase', marginBottom: 8
-        }}>
-          NLP • TF-IDF • Cosine Similarity
-        </p>
-        <h1 style={{
-          fontSize: 'clamp(28px,5vw,48px)', fontWeight: 700, lineHeight: 1.1,
-          background: 'linear-gradient(135deg,#fff 40%,var(--accent))',
-          WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent'
-        }}>
-          Job Matcher System
-        </h1>
-        <p style={{ color: 'var(--muted)', marginTop: 10, fontSize: 15 }}>
-          Paste your resume &amp; job description — get an instant match score &amp; skill gap analysis.
-        </p>
-        <p style={{ color: 'var(--muted)', marginTop: 7, fontSize: 12 }}>
-          For this portfolio demo, use the built-in synthetic samples; do not paste sensitive personal data.
-        </p>
-      </header>
-
-      {/* Input Section */}
-      <div style={{ maxWidth: 1100, margin: '0 auto' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, marginBottom: 20 }}>
-
-          {/* Resume */}
-          <div>
-            <label style={labelStyle}>
-              📄 Your Resume Text
-              <button onClick={() => setResumeText(PLACEHOLDER_RESUME)} style={ghostBtn}>
-                Load sample
-              </button>
-            </label>
-            <textarea
-              value={resumeText}
-              onChange={e => setResumeText(e.target.value)}
-              placeholder="Paste your resume text here..."
-              style={textareaStyle}
-              rows={12}
-            />
-            <p style={charCount}>{resumeText.length} chars</p>
+        <section className="input-area" aria-labelledby="inputs-title">
+          <div className="section-heading"><div><span className="eyebrow">STEP 01 / INPUTS</span><h2 id="inputs-title">Prepare your comparison</h2></div><button className="text-btn" type="button" onClick={reset} disabled={busy}>Reset all</button></div>
+          <div className="input-grid">
+            <article className="panel input-panel">
+              <div className="panel-heading"><div className="panel-index">01</div><div><label htmlFor="resume">Resume text</label><p>Import a document or paste editable text below.</p></div></div>
+              <div className="upload-row">
+                <input ref={fileInput} type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" className="visually-hidden" aria-label="Upload resume file" onChange={importFile} disabled={busy}/>
+                <button type="button" className="outline-btn" onClick={() => fileInput.current?.click()} disabled={busy}>{extracting ? 'Extracting text…' : '↑ Import resume'}</button>
+                <span>PDF · DOCX · TXT · ≤ 3 MB</span>
+              </div>
+              <p className="privacy-note">Your file is parsed in this browser. Only the text you review is sent when you analyze; this demo does not save it. Use synthetic or redacted text.</p>
+              {fileStatus && <p className="file-status" role="status">✓ {fileStatus}</p>}
+              {fileError && <p className="file-error" role="alert">{fileError}</p>}
+              <textarea id="resume" value={resumeText} onChange={e => changeResume(e.target.value)} placeholder="Paste resume text here…" maxLength={MAX_TEXT_CHARS} disabled={busy} rows={10}/>
+              <div className="input-foot"><button className="text-btn" type="button" onClick={() => changeResume(SAMPLE_RESUME)} disabled={busy}>Load resume sample</button><small>{resumeText.length.toLocaleString()} / 30,000</small></div>
+            </article>
+            <article className="panel input-panel">
+              <div className="panel-heading"><div className="panel-index">02</div><div><label htmlFor="job">Job description</label><p>Paste the job responsibilities and requirements.</p></div></div>
+              <div className="job-tip"><strong>Tip</strong> A complete description helps identify meaningful keyword and skill gaps.</div>
+              <textarea id="job" value={jobDescription} onChange={e => changeJob(e.target.value)} placeholder="Paste the job description here…" maxLength={MAX_TEXT_CHARS} disabled={busy} rows={10}/>
+              <div className="input-foot"><button className="text-btn" type="button" onClick={() => changeJob(SAMPLE_JOB)} disabled={busy}>Load job sample</button><small>{jobDescription.length.toLocaleString()} / 30,000</small></div>
+            </article>
           </div>
-
-          {/* Job Description */}
-          <div>
-            <label style={labelStyle}>
-              💼 Job Description
-              <button onClick={() => setJobDescription(PLACEHOLDER_JD)} style={ghostBtn}>
-                Load sample
-              </button>
-            </label>
-            <textarea
-              value={jobDescription}
-              onChange={e => setJobDescription(e.target.value)}
-              placeholder="Paste the job description here..."
-              style={textareaStyle}
-              rows={12}
-            />
-            <p style={charCount}>{jobDescription.length} chars</p>
-          </div>
-        </div>
-
-        {/* Error */}
-        {error && (
-          <div style={{
-            background: '#ff6b6b18', border: '1px solid #ff6b6b44',
-            borderRadius: 8, padding: '12px 16px', marginBottom: 16,
-            color: '#ff6b6b', fontSize: 14
-          }}>
-            ⚠️ {error}
-          </div>
-        )}
-
-        {/* Buttons */}
-        <div style={{ display: 'flex', gap: 12, marginBottom: 32 }}>
-          <button onClick={handleMatch} disabled={loading} style={primaryBtn}>
-            {loading ? '⏳ Analysing...' : '🔍 Analyse Match'}
-          </button>
-          {result && (
-            <button onClick={handleReset} style={secondaryBtn}>
-              ↺ Reset
-            </button>
-          )}
-        </div>
-
-        {/* Result */}
-        {result && <ResultPanel result={result} />}
-      </div>
-
-      {/* Footer */}
-      <footer style={{ textAlign: 'center', marginTop: 60, color: 'var(--muted)', fontSize: 13 }}>
-        Built by <strong style={{ color: 'var(--text)' }}>Priyanka Kaushal</strong> · Java · NLP · TF-IDF · Spring Boot · React
-      </footer>
+          {error && <p className="analysis-error" role="alert">{error}</p>}
+          <div className="action-bar"><div><strong>Ready to compare?</strong><p>Scores are heuristic guidance, not a hiring decision or LLM prediction.</p></div><button className="primary-btn" onClick={analyze} type="button" disabled={busy}>{loading ? 'Analyzing…' : 'Analyze match'} <span aria-hidden="true">→</span></button></div>
+        </section>
+        {result && <div ref={resultRef} className="results-anchor"><ResultPanel result={result}/></div>}
+      </main>
+      <footer className="footer"><span>Job Matcher · Priyanka Kaushal</span><span>Java / Spring Boot / React / TF-IDF · Portfolio demo</span></footer>
     </div>
   )
-}
-
-// ── Inline styles ─────────────────────────────────────────────────────────────
-
-const labelStyle = {
-  display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-  fontSize: 13, fontWeight: 600, color: 'var(--muted)',
-  textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 8
-}
-
-const ghostBtn = {
-  background: 'transparent', border: '1px solid var(--border)',
-  color: 'var(--muted)', borderRadius: 6, padding: '2px 10px',
-  fontSize: 11, cursor: 'pointer',
-  transition: 'border-color .2s',
-}
-
-const textareaStyle = {
-  width: '100%', background: 'var(--surface)', border: '1px solid var(--border)',
-  borderRadius: 10, padding: '14px 16px', color: 'var(--text)',
-  fontSize: 13, lineHeight: 1.65,
-  transition: 'border-color .2s',
-  outline: 'none'
-}
-
-const charCount = { fontSize: 11, color: 'var(--muted)', marginTop: 4, textAlign: 'right' }
-
-const primaryBtn = {
-  background: 'linear-gradient(135deg, var(--accent), #8b82ff)',
-  color: '#fff', border: 'none', borderRadius: 10,
-  padding: '12px 32px', fontSize: 15, fontWeight: 600,
-  boxShadow: '0 4px 16px rgba(108,99,255,.35)',
-  transition: 'opacity .2s, transform .15s',
-  opacity: 1
-}
-
-const secondaryBtn = {
-  background: 'var(--surface)', color: 'var(--muted)',
-  border: '1px solid var(--border)', borderRadius: 10,
-  padding: '12px 24px', fontSize: 14, fontWeight: 500,
-  transition: 'border-color .2s'
 }

@@ -12,6 +12,14 @@ public class MatchResult {
      private Map<String, Double> topJobTermsTfIdf;
      private String matchLevel; // EXCELLENT / GOOD / FAIR / LOW
      private String suggestion;
+     private ScoreBreakdown scoreBreakdown;
+     private List<SkillGap> skillGapDetails;
+     private Map<String, Integer> matchedSkillOccurrences;
+
+     public record ScoreBreakdown(double textSimilarityPercent, double skillCoveragePercent,
+                                  double textContribution, double skillContribution,
+                                  int recognizedJobSkills, int matchedJobSkills) {}
+     public record SkillGap(String skill, int jobOccurrences, String action) {}
 
      public MatchResult() {
      }
@@ -73,6 +81,13 @@ public class MatchResult {
      public void setMatchLevel(String matchLevel) {
           this.matchLevel = matchLevel;
      }
+
+     public ScoreBreakdown getScoreBreakdown() { return scoreBreakdown; }
+     public void setScoreBreakdown(ScoreBreakdown scoreBreakdown) { this.scoreBreakdown = scoreBreakdown; }
+     public List<SkillGap> getSkillGapDetails() { return skillGapDetails; }
+     public void setSkillGapDetails(List<SkillGap> skillGapDetails) { this.skillGapDetails = skillGapDetails; }
+     public Map<String, Integer> getMatchedSkillOccurrences() { return matchedSkillOccurrences; }
+     public void setMatchedSkillOccurrences(Map<String, Integer> matchedSkillOccurrences) { this.matchedSkillOccurrences = matchedSkillOccurrences; }
 
      public String getSuggestion() {
           return suggestion;

@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api")
 public class MatcherController {
+     private static final int MAX_TEXT_CHARS = 30_000;
 
      private final MatcherService matcherService;
 
@@ -31,6 +32,10 @@ public class MatcherController {
           if (request.getResumeText() == null || request.getResumeText().isBlank() ||
                     request.getJobDescription() == null || request.getJobDescription().isBlank()) {
                return ResponseEntity.badRequest().build();
+          }
+          if (request.getResumeText().length() > MAX_TEXT_CHARS ||
+                    request.getJobDescription().length() > MAX_TEXT_CHARS) {
+               return ResponseEntity.status(413).build();
           }
           MatchResult result = matcherService.match(request);
           return ResponseEntity.ok(result);
