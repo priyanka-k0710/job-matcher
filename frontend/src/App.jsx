@@ -33,7 +33,7 @@ export default function App() {
       const data = await matchResume(resumeText, jobDescription)
       setResult(data)
     } catch (err) {
-      setError('Could not reach the backend. Make sure Spring Boot is running on port 8080.')
+      setError('Could not reach the service. Please wait a moment and retry.')
     } finally {
       setLoading(false)
     }
@@ -63,6 +63,9 @@ export default function App() {
         </h1>
         <p style={{ color: 'var(--muted)', marginTop: 10, fontSize: 15 }}>
           Paste your resume &amp; job description — get an instant match score &amp; skill gap analysis.
+        </p>
+        <p style={{ color: 'var(--muted)', marginTop: 7, fontSize: 12 }}>
+          For this portfolio demo, use the built-in synthetic samples; do not paste sensitive personal data.
         </p>
       </header>
 

@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: job-matcher-mirai-demo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeployTrigger: 'off'
+    envVars:
+      - key: PORT
+        value: '10000'

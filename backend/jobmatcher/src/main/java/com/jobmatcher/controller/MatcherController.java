@@ -8,7 +8,6 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api")
-@CrossOrigin(origins = "*") // Allow React dev server on port 3000/5173
 public class MatcherController {
 
      private final MatcherService matcherService;
