@@ -1,8 +1,12 @@
 # Job Matcher System
 
-**Advanced portfolio branch:** browser-side PDF/DOCX/TXT import, transparent scoring, skill evidence, ranked improvement plan, responsive UI and downloadable report. See [Advanced review guide](ADVANCED.md) for limits, testing, deployment and AI-assisted contribution details.
+**Advanced portfolio version:** browser-side PDF/DOCX/TXT import, transparent scoring, skill evidence, ranked improvement plan, responsive UI and downloadable report. See [Advanced review guide](ADVANCED.md) for limits, testing, deployment and AI-assisted contribution details.
 
 A full-stack web application that compares resume text with a job description and provides a match score, matched skills, missing skills, and keyword insights.
+
+**[Live demo](https://job-matcher-mirai-demo.onrender.com/)** · [Original implementation before enhancements](https://github.com/priyanka-k0710/job-matcher/tree/6381e2fb416a7f54437fca064c71b93c13a642f2)
+
+Try **Load sample data → Analyze match**. The free-hosted app may take about a minute to wake after inactivity. Use synthetic text rather than personal resumes.
 
 ## Overview
 
@@ -26,6 +30,9 @@ The skill comparison uses a predefined technology and skill vocabulary in the ba
 - Provide a suggestion based on the match result.
 - Load sample resume and job-description text to try the interface.
 - Reset the inputs and results.
+- Import PDF, DOCX or TXT resumes in the browser and review the extracted text.
+- Explain the score contribution from text similarity and skill overlap.
+- View prioritized skill gaps, evidence, learning suggestions and download a local report.
 
 ## Technology Stack
 
@@ -178,13 +185,13 @@ The response includes:
 - `topJobTermsTfIdf`
 - `matchLevel`
 - `suggestion`
-- `scoreBreakdown`, `matchedSkillOccurrences`, and `skillGapDetails` in the advanced branch
+- `scoreBreakdown`, `matchedSkillOccurrences`, and `skillGapDetails`
 
 Both input fields are required. The API returns **400 Bad Request** if either field is blank or missing, and **413 Payload Too Large** if either text exceeds 30,000 characters.
 
 ## Current Scope
 
-- The application accepts pasted text and supports browser-side PDF/DOCX/TXT extraction in this advanced branch. No file is sent to the backend; the reviewed text is submitted on analysis.
+- The application accepts pasted text and supports browser-side PDF/DOCX/TXT extraction. No file is sent to the backend; the reviewed text is submitted on analysis.
 - Skill detection is based on a predefined vocabulary.
 - The matching approach uses TF-IDF, cosine similarity, and skill overlap; it does not use a trained machine-learning model or an LLM.
 
