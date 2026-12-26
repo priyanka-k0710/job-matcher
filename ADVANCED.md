@@ -1,6 +1,8 @@
 # Advanced Job Matcher — review guide
 
-The original Job Matcher applied Java/Spring Boot, React and a deterministic TF-IDF cosine-similarity + recognized-skill overlap matcher. This separate `mirai-advanced` branch adds document import, score explanation, an evidence-oriented improvement plan and a responsive UI. The portfolio improvements in this branch were implemented with AI-assisted development (ChatGPT/Codex) in December 2026. Review the changes and explain what you understand rather than claiming all new code as unaided original work. The original `main` and the previously deployed `mirai-demo` branch are untouched.
+The original Job Matcher applied Java/Spring Boot, React and a deterministic TF-IDF cosine-similarity + recognized-skill overlap matcher. The enhanced version adds document import, score explanation, an evidence-oriented improvement plan and a responsive UI. The portfolio improvements were implemented with AI-assisted development (ChatGPT/Codex) in December 2026. The [original implementation](https://github.com/priyanka-k0710/job-matcher/tree/6381e2fb416a7f54437fca064c71b93c13a642f2) remains available in the Git history. The verified enhanced version is now the main project.
+
+**[Live demo](https://job-matcher-mirai-demo.onrender.com/)**.
 
 ## Demo sequence (synthetic sample only)
 
@@ -19,7 +21,7 @@ The original Job Matcher applied Java/Spring Boot, React and a deterministic TF-
 
 ## Hosting
 
-Existing Dockerfile and free Render deployment packaging are unchanged. `npm ci` builds the React frontend and local extraction libraries; the Java service serves frontend assets and `/api/health` and `/api/match` from the same origin. There is no new hosted service, database, model API, key or fee. Update the existing Render service to this branch only after approving and testing the new revision. `main` and `mirai-demo` remain available for rollback.
+Existing Dockerfile and free Render deployment packaging are unchanged. `npm ci` builds the React frontend and local extraction libraries; the Java service serves frontend assets and `/api/health` and `/api/match` from the same origin. There is no new hosted service, database, model API, key or fee. The existing Render service runs the tested advanced application from `mirai-demo`; `main` contains the same application and updated documentation. The original commits remain available for historical comparison.
 
 ## Local checks
 
