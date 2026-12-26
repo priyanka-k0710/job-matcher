@@ -1,6 +1,8 @@
 # Job Matcher: portfolio demo
 
-This deployment branch preserves the existing React UI and Java/Spring Boot matching algorithm. The UI is now served from the same Java service as `/api/match`, avoiding cross-origin and development-proxy issues. No API keys or database are needed. `main` is unchanged. Hosting setup and demo copy are deployment preparation, not additions to the original algorithm.
+This portfolio version preserves the existing React UI and Java/Spring Boot matching algorithm. The UI is now served from the same Java service as `/api/match`, avoiding cross-origin and development-proxy issues. No API keys or database are needed. The advanced application is on `main`; the [original implementation](https://github.com/priyanka-k0710/job-matcher/tree/6381e2fb416a7f54437fca064c71b93c13a642f2) remains in the Git history. Hosting setup and demo copy are deployment preparation, not additions to the original algorithm.
+
+**[Open the live demo](https://job-matcher-mirai-demo.onrender.com/)**.
 
 ## Deploy without separate frontend/backend hosting
 
@@ -10,9 +12,9 @@ Sign into Render, review the Blueprint, check that the service plan says **Free*
 
 ## Quick review
 
-1. Click Load sample for both text fields (synthetic data).
-2. Click Analyse Match. The result is computed in the original Java service, not faked in the frontend.
-3. See the match score, matched skills, missing skills, suggestion, keyword scores and extracted keywords.
+1. Click **Load sample data** (synthetic data).
+2. Click **Analyze match**. The result is computed in the original Java service, not faked in the frontend.
+3. See the match score breakdown, matched and missing skills, prioritized recommendations, keyword evidence and report download.
 4. Reset and try two short examples, e.g. `Java Spring Boot REST API` and `Java Spring Boot REST API Docker`, to see the score and missing Docker skill change.
 
 The score combines 60% TF-IDF cosine similarity and 40% recognised skill overlap. It is a heuristic, not a trained LLM or hiring decision.
